@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=0.6">
+  <title>NSS Knowledge Quiz</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+    :root{--green:#245b45;--green2:#39765b;--cream:#f6f7f1;--ink:#24342d;--muted:#718078;--line:#e3e9e1;--white:#fff}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif;min-height:100vh}
+    .topbar{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 max(6%,calc((100% - 1100px)/2));background:#fff;border-bottom:1px solid var(--line)}
+    .brand{font-weight:700;letter-spacing:.08em;color:var(--green);font-size:14px}.brand span{color:#a6b5a9}
+    .tag{font-size:12px;color:var(--muted);background:#f1f5ef;padding:8px 12px;border-radius:30px}
+    main{width:min(900px,90%);margin:48px auto}
+    .hero{text-align:center;margin-bottom:30px}
+    .eyebrow{color:var(--green2);font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+    h1{font:700 clamp(34px,6vw,52px) 'Playfair Display',serif;margin:12px 0;color:#203b2e}
+    .hero p{color:var(--muted);line-height:1.7;margin:0 auto;max-width:560px;font-size:14px}
+    .card{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,5vw,42px);box-shadow:0 16px 45px #2348320a}
+    .stats{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;margin-bottom:14px}
+    .progress{height:6px;background:#edf1eb;border-radius:10px;overflow:hidden;margin-bottom:30px}
+    .bar{height:100%;width:0;background:var(--green2);transition:width .3s}
+    .question-label{font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:#829087;font-weight:700}
+    h2{font:600 clamp(21px,4vw,27px) 'Playfair Display',serif;line-height:1.35;margin:12px 0 24px}
+    .options{display:grid;gap:12px}
+    .option{width:100%;border:1px solid var(--line);background:#fff;border-radius:13px;padding:16px 18px;text-align:left;display:flex;align-items:center;gap:14px;font:500 14px 'DM Sans',sans-serif;color:var(--ink);cursor:pointer;transition:.2s}
+    .option:hover:not(:disabled){border-color:#86a994;background:#f8fbf7;transform:translateY(-1px)}
+    .letter{width:29px;height:29px;border-radius:9px;background:#f0f4ef;color:var(--green);display:grid;place-items:center;font-size:12px;font-weight:700;flex-shrink:0}
+    .option.correct{border-color:#5c9874;background:#f0f8f2}.option.correct .letter{background:#d8eddf}
+    .option.wrong{border-color:#d99a8f;background:#fff5f3}.option.wrong .letter{background:#f8e2dd;color:#9b4c40}
+    .option:disabled{cursor:default}
+    .feedback{display:none;margin-top:18px;padding:15px 17px;border-radius:12px;background:#f3f7f1;color:#42564a;font-size:13px;line-height:1.6}
+    .feedback.show{display:block}
+    .actions{display:flex;justify-content:space-between;align-items:center;margin-top:26px;gap:12px}
+    button.primary{border:0;background:var(--green);color:white;border-radius:11px;padding:13px 22px;font:600 13px 'DM Sans',sans-serif;cursor:pointer}
+    button.primary:hover{background:#194832}button.primary:disabled{opacity:.35;cursor:not-allowed}
+    .small{font-size:12px;color:var(--muted)}
+    .result{text-align:center;display:none}
+    .result-mark{width:76px;height:76px;margin:0 auto 18px;border-radius:50%;background:#edf5ed;color:var(--green);display:grid;place-items:center;font-size:30px}
+    .result h2{font-size:32px;margin:8px 0}
+    .score{font:700 48px 'Playfair Display',serif;color:var(--green);margin:12px 0}
+    .result p{color:var(--muted);line-height:1.7;font-size:14px}
+    .footer{text-align:center;color:#98a39b;font-size:11px;margin:24px 0}
+    @media(max-width:520px){main{margin:30px auto}.topbar{padding:0 5%}.card{border-radius:17px}.actions{align-items:stretch}.actions button{flex:1}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">NSS <span>／</span> KNOWLEDGE QUIZ</div>
+    <div class="tag">College Project</div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">Not Me, But You</div>
+      <h1>Discover the spirit of NSS.</h1>
+      <p>Test your knowledge about the National Service Scheme, its values, activities and contribution to society.</p>
+    </section>
+
+    <section class="card" id="quizCard">
+      <div id="quiz">
+        <div class="stats"><span id="questionCount">QUESTION 01 / 15</span><span id="scoreCount">Score: 0</span></div>
+        <div class="progress"><div class="bar" id="progressBar"></div></div>
+        <div class="question-label">Choose the correct answer</div>
+        <h2 id="questionText"></h2>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+        <div class="actions">
+          <span class="small" id="helper">Select one option to continue.</span>
+          <button class="primary" id="nextBtn" disabled>Next question →</button>
+        </div>
+      </div>
+      <div class="result" id="result">
+        <div class="result-mark">✓</div>
+        <div class="eyebrow">Quiz completed</div>
+        <h2>Your result</h2>
+        <div class="score" id="finalScore">0 / 15</div>
+        <p id="resultMessage"></p>
+        <button class="primary" onclick="restartQuiz()">Try again</button>
+      </div>
+    </section>
+    <div class="footer">NATIONAL SERVICE SCHEME · LEARN · SERVE · GROW</div>
+  </main>
+
+<script>
+const questions = [
+  {q:"What is the full form of NSS?",a:["National Safety Service","National Service Scheme","National Student Society","National Social Security"],c:1,e:"NSS stands for National Service Scheme, a programme that encourages students to participate in community service."},
+  {q:"In which year was the National Service Scheme launched in India?",a:["1947","1952","1969","1975"],c:2,e:"NSS was launched on 24 September 1969, during the birth centenary year of Mahatma Gandhi."},
+  {q:"Which ministry looks after NSS at the national level?",a:["Ministry of Education","Ministry of Youth Affairs and Sports","Ministry of Home Affairs","Ministry of Social Justice"],c:1,e:"The Ministry of Youth Affairs and Sports oversees the National Service Scheme."},
+  {q:"What is the motto of NSS?",a:["Service Before Self","Unity and Discipline","Not Me, But You","Work Is Worship"],c:2,e:"The NSS motto is “Not Me, But You”, highlighting the importance of community and selfless service."},
+  {q:"What is the main objective of NSS?",a:["To promote only sports","Personality development through community service","To provide jobs to students","To conduct only cultural events"],c:1,e:"NSS aims at developing students' personality and character through voluntary community service."},
+  {q:"On which date is NSS Day observed in India?",a:["15 August","24 September","2 October","12 January"],c:1,e:"NSS Day is celebrated on 24 September every year, marking the launch of the scheme."},
+  {q:"Who is considered the youth icon and inspiration behind the NSS philosophy?",a:["Mahatma Gandhi","Rabindranath Tagore","C. V. Raman","Sardar Patel"],c:0,e:"The scheme was launched in Gandhi's birth centenary year and draws inspiration from his ideals of social service."},
+  {q:"Which activity is commonly organised by NSS units?",a:["Community cleanliness drive","Commercial product launch","Private investment meeting","Professional racing event"],c:0,e:"Cleanliness drives are a common NSS activity that encourages civic responsibility and community participation."},
+  {q:"What is an NSS volunteer expected to develop?",a:["Self-centred attitude","Social responsibility and leadership","Disinterest in society","Competition at any cost"],c:1,e:"NSS encourages leadership, social responsibility, cooperation and a spirit of service."},
+  {q:"What is the usual duration of an NSS special camp?",a:["3 days","5 days","7 days","15 days"],c:2,e:"An NSS special camping programme is generally organised for seven days."},
+  {q:"Which of these is an example of community development work?",a:["Tree plantation","Wasting drinking water","Littering public spaces","Damaging public property"],c:0,e:"Tree plantation supports environmental awareness and contributes to healthier communities."},
+  {q:"NSS volunteers may help spread awareness about which of the following?",a:["Health and hygiene","Rumours and misinformation","Unsafe practices","Discrimination"],c:0,e:"Health, hygiene and sanitation awareness are among the subjects taken up by NSS volunteers."},
+  {q:"Which quality is most important during an NSS group activity?",a:["Lack of cooperation","Teamwork","Ignoring local people","Avoiding responsibility"],c:1,e:"Teamwork helps volunteers plan and complete community activities effectively."},
+  {q:"Who generally guides an NSS unit in a college?",a:["Programme Officer","Bank Manager","District Judge","Sports Commentator"],c:0,e:"The NSS Programme Officer coordinates and guides the activities of a college or institutional NSS unit."},
+  {q:"What does the NSS symbol represent?",a:["The wheel of the Konark Sun Temple","A national highway","A farming machine","A mountain range"],c:0,e:"The NSS symbol is based on the wheel of the Konark Sun Temple, representing movement and the cycle of life."}
+];
+let current=0,score=0,answered=false;
+const $=id=>document.getElementById(id);
+function loadQuestion(){
+  answered=false;
+  const item=questions[current];
+  $("questionCount").textContent=`QUESTION ${String(current+1).padStart(2,"0")} / ${questions.length}`;
+  $("scoreCount").textContent=`Score: ${score}`;
+  $("progressBar").style.width=`${(current/questions.length)*100}%`;
+  $("questionText").textContent=item.q;
+  $("options").innerHTML="";
+  $("feedback").className="feedback";
+  $("feedback").textContent="";
+  $("helper").textContent="Select one option to continue.";
+  $("nextBtn").disabled=true;
+  $("nextBtn").textContent=current===questions.length-1?"View result →":"Next question →";
+  item.a.forEach((answer,index)=>{
+    const button=document.createElement("button");
+    button.className="option";
+    button.innerHTML=`<span class="letter">${String.fromCharCode(65+index)}</span><span>${answer}</span>`;
+    button.addEventListener("click",()=>selectAnswer(index));
+    $("options").appendChild(button);
+  });
+}
+function selectAnswer(choice){
+  if(answered)return;
+  answered=true;
+  const item=questions[current],buttons=[...$("options").children];
+  buttons.forEach((button,index)=>{
+    button.disabled=true;
+    if(index===item.c)button.classList.add("correct");
+    if(index===choice&&choice!==item.c)button.classList.add("wrong");
+  });
+  if(choice===item.c){score++;$("feedback").textContent="Correct! "+item.e;}
+  else{$("feedback").textContent="Not quite. "+item.e;}
+  $("feedback").classList.add("show");
+  $("scoreCount").textContent=`Score: ${score}`;
+  $("helper").textContent="Answer submitted.";
+  $("nextBtn").disabled=false;
+}
+$("nextBtn").addEventListener("click",()=>{
+  if(!answered)return;
+  current++;
+  if(current<questions.length)loadQuestion();else showResult();
+});
+function showResult(){
+  $("quiz").style.display="none";
+  $("result").style.display="block";
+  $("progressBar").style.width="100%";
+  $("finalScore").textContent=`${score} / ${questions.length}`;
+  const percent=(score/questions.length)*100;
+  let message=percent>=80?"Excellent work! You have a strong understanding of NSS and its values.":percent>=50?"Good effort. Review the explanations and keep learning about community service.":"A good start. Read about NSS activities and try the quiz again to improve your score.";
+  $("resultMessage").textContent=`You answered ${score} out of ${questions.length} questions correctly (${Math.round(percent)}%). ${message}`;
+}
+function restartQuiz(){current=0;score=0;$("quiz").style.display="block";$("result").style.display="none";loadQuestion();}
+loadQuestion();
+</script>
+</body>
+</html>
